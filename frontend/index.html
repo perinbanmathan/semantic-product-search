@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Semantic Product Search</title>
+  <style>
+    body {
+      font-family: Inter, Arial;
+      background: #f4f6f9;
+      padding: 40px;
+    }
+    .container {
+      max-width: 900px;
+      margin: auto;
+    }
+    h1 {
+      color: #222;
+    }
+    .search-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+    input {
+      flex: 1;
+      padding: 12px;
+      font-size: 16px;
+    }
+    button {
+      padding: 12px 20px;
+      font-size: 16px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+    .score {
+      color: #2563eb;
+      font-weight: bold;
+    }
+    .explain {
+      margin-top: 10px;
+      color: #444;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🔍 Semantic Product Search</h1>
+  <p>Search products using natural language + LLM explanations</p>
+
+  <div class="search-box">
+    <input id="query" placeholder="e.g. affordable laptop for video editing">
+    <button onclick="search()">Search</button>
+  </div>
+
+  <div id="results"></div>
+</div>
+
+<script>
+function search() {
+  const q = document.getElementById("query").value;
+  fetch(`http://127.0.0.1:8000/search?query=${encodeURIComponent(q)}`)
+    .then(res => res.json())
+    .then(data => {
+      const div = document.getElementById("results");
+      div.innerHTML = "";
+      data.results.forEach(r => {
+        div.innerHTML += `
+          <div class="card">
+            <h3>${r.name}</h3>
+            <p><b>Brand:</b> ${r.brand}</p>
+            <p class="score">Relevance: ${r.relevance}%</p>
+            <p class="explain"><b>Why this matches:</b> ${r.why_matched}</p>
+          </div>
+        `;
+      });
+    });
+}
+</script>
+
+</body>
+</html>
